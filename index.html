@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IIT Madras Campus Navigator</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Login/Signup Container -->
+    <div id="auth-container" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1><i class="fas fa-map-marked-alt"></i> IIT Madras Navigator</h1>
+                <p>Indian Institute of Technology Madras Campus Navigation</p>
+            </div>
+            
+            <div id="login-form" class="auth-form active">
+                <h2>Login</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="your.email@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginUserType">Login As</label>
+                        <select id="loginUserType" required>
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+                <p class="auth-switch">Don't have an account? <a href="#" id="showSignup">Sign Up</a></p>
+            </div>
+
+            <div id="signup-form" class="auth-form">
+                <h2>Sign Up</h2>
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input type="text" id="signupName" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email (Gmail only)</label>
+                        <input type="email" id="signupEmail" placeholder="your.email@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" placeholder="Minimum 6 characters" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupConfirmPassword">Confirm Password</label>
+                        <input type="password" id="signupConfirmPassword" placeholder="Re-enter password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Sign Up</button>
+                </form>
+                <p class="auth-switch">Already have an account? <a href="#" id="showLogin">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Container -->
+    <div id="dashboard-container" class="dashboard-container hidden">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1><i class="fas fa-map-marked-alt"></i> IIT Madras Navigator</h1>
+            </div>
+            <div class="header-right">
+                <div class="voice-toggle-container">
+                    <label class="voice-toggle-label">
+                        <input type="checkbox" id="voiceAssistanceToggle" checked>
+                        <span class="toggle-slider"></span>
+                        <i class="fas fa-microphone"></i>
+                        Voice Assistance
+                    </label>
+                </div>
+                <div class="user-info">
+                    <span id="userName">User</span>
+                    <span id="userType">User</span>
+                </div>
+                <button id="logoutBtn" class="btn-secondary">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <aside class="sidebar">
+                <nav class="nav-menu">
+                    <a class="nav-item active" data-section="map">
+                        <i class="fas fa-map"></i> Campus Map
+                    </a>
+                    <a class="nav-item" data-section="directions">
+                        <i class="fas fa-route"></i> Directions
+                    </a>
+                    <a class="nav-item" data-section="buildings">
+                        <i class="fas fa-building"></i> Buildings
+                    </a>
+                    <a class="nav-item" data-section="events-user">
+                        <i class="fas fa-calendar-check"></i> Events
+                    </a>
+                    <!-- Admin-only sections -->
+                    <div id="admin-sections" style="display: none;">
+                        <a class="nav-item" data-section="events">
+                            <i class="fas fa-calendar-alt"></i> Event Venues
+                        </a>
+                       
+                        <a class="nav-item" data-section="reports">
+                            <i class="fas fa-chart-bar"></i> Reports
+                        </a>
+                    </div>
+                </nav>
+            </aside>
+
+            <main class="main-panel">
+                <!-- Map Section -->
+                <section id="map-section" class="content-section active">
+                    <div class="section-header">
+                        <h2>Campus Map</h2>
+                    </div>
+                    <div class="map-container">
+                        <div id="campusMap"></div>
+                    </div>
+                </section>
+
+                <!-- Directions Section -->
+                <section id="directions-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Get Directions</h2>
+                    </div>
+                    <div class="directions-panel">
+                        <div class="directions-input">
+                            <div class="input-group">
+                                <label for="startPoint">Starting Point</label>
+                                <select id="startPoint">
+                                    <option value="">Select Starting Location</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="endPoint">Destination</label>
+                                <select id="endPoint">
+                                    <option value="">Select Destination</option>
+                                </select>
+                            </div>
+                            <button id="getDirectionsBtn" class="btn-primary">
+                                <i class="fas fa-route"></i> Get Directions
+                            </button>
+                        </div>
+                        <div id="directionsResults" class="directions-results"></div>
+                    </div>
+                </section>
+
+                <!-- Buildings Section -->
+                <section id="buildings-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Campus Buildings</h2>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" id="buildingSearch" placeholder="Search buildings...">
+                    </div>
+                    <div class="building-list" id="buildingList"></div>
+                </section>
+
+                <!-- User Events Section -->
+                <section id="events-user-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Upcoming Events</h2>
+                        <p>Find events and get directions to venues</p>
+                    </div>
+                    <div class="events-user-panel">
+                        <div class="search-box">
+                            <input type="text" id="userEventSearch" placeholder="Search events by name, venue, or organizer...">
+                        </div>
+                        <div class="event-filters">
+                            <select id="eventVenueFilter">
+                                <option value="">All Venues</option>
+                            </select>
+                            <select id="eventDateFilter">
+                                <option value="">All Dates</option>
+                                <option value="today">Today</option>
+                                <option value="tomorrow">Tomorrow</option>
+                                <option value="this-week">This Week</option>
+                                <option value="next-week">Next Week</option>
+                            </select>
+                        </div>
+                        <div class="events-user-list" id="eventsUserList"></div>
+                    </div>
+                </section>
+
+                <!-- Event Venues Section (Admin Only) -->
+                <section id="events-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Event Venue Management</h2>
+                        <button class="btn-primary" id="addEventBtn">
+                            <i class="fas fa-plus"></i> Add Event
+                        </button>
+                    </div>
+                    <div class="admin-panel">
+                        <div class="search-box">
+                            <input type="text" id="eventSearch" placeholder="Search events...">
+                        </div>
+                        <div class="events-list" id="eventsList"></div>
+                    </div>
+                </section>
+
+                <!-- User Management Section (Admin Only) -->
+                <section id="users-section" class="content-section">
+                    <div class="section-header">
+                        <h2>User Management</h2>
+                    </div>
+                    <div class="admin-panel">
+                        <div class="search-box">
+                            <input type="text" id="userSearch" placeholder="Search users...">
+                        </div>
+                        <div class="users-list" id="usersList"></div>
+                    </div>
+                </section>
+
+                <!-- Reports Section (Admin Only) -->
+                <section id="reports-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Reports & Analytics</h2>
+                    </div>
+                    <div class="admin-panel">
+                        <div class="report-controls">
+                            <div class="report-options">
+                                <h3>Generate Reports</h3>
+                                <div class="report-buttons">
+                                    <button class="btn-primary" id="generateUserReport">
+                                        <i class="fas fa-users"></i> User Report
+                                    </button>
+                                    <button class="btn-primary" id="generateSearchReport">
+                                        <i class="fas fa-search"></i> Search History Report
+                                    </button>
+                                    <button class="btn-primary" id="generateEventReport">
+                                        <i class="fas fa-calendar"></i> Event Report
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="analytics-dashboard">
+                                <h3>Analytics Dashboard</h3>
+                                <div class="stats-grid">
+                                    <div class="stat-card">
+                                        <div class="stat-icon">
+                                            <i class="fas fa-users"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-number" id="totalUsers">0</div>
+                                            <div class="stat-label">Total Users</div>
+                                        </div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-icon">
+                                            <i class="fas fa-search"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-number" id="totalSearches">0</div>
+                                            <div class="stat-label">Total Searches</div>
+                                        </div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-icon">
+                                            <i class="fas fa-calendar"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-number" id="totalEvents">0</div>
+                                            <div class="stat-label">Active Events</div>
+                                        </div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-icon">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-number" id="totalLocations">0</div>
+                                            <div class="stat-label">Locations Searched</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="tooltip" class="tooltip"></div>
+
+    <!-- Voice Controls -->
+    <div class="voice-controls" id="voiceControls" style="display: none;">
+        <div class="voice-status" id="voiceStatus">Ready to listen</div>
+        <button class="voice-btn" id="voiceBtn" title="Click to start voice command">
+            <i class="fas fa-microphone"></i>
+        </button>
+    </div>
+
+    <!-- Voice Overlay -->
+    <div class="voice-overlay" id="voiceOverlay"></div>
+
+    <!-- Voice Feedback -->
+    <div class="voice-feedback" id="voiceFeedback"></div>
+
+    <!-- Event Modal -->
+    <div class="modal" id="eventModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="eventModalTitle">Add New Event</h3>
+                <button class="close-btn" id="closeEventModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="eventForm">
+                    <div class="form-group">
+                        <label for="eventName">Event Name</label>
+                        <input type="text" id="eventName" placeholder="Enter event name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventDescription">Description</label>
+                        <textarea id="eventDescription" placeholder="Enter event description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventVenue">Venue</label>
+                        <select id="eventVenue" required>
+                            <option value="">Select Venue</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventDate">Event Date</label>
+                        <input type="date" id="eventDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventTime">Event Time</label>
+                        <input type="time" id="eventTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventDuration">Duration (hours)</label>
+                        <input type="number" id="eventDuration" min="1" max="24" value="2" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eventCapacity">Capacity</label>
+                        <input type="number" id="eventCapacity" min="1" placeholder="Enter capacity">
+                    </div>
+                    <div class="form-group">
+                        <label for="eventOrganizer">Organizer</label>
+                        <input type="text" id="eventOrganizer" placeholder="Enter organizer name">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="cancelEvent">Cancel</button>
+                <button type="button" class="btn-primary" id="saveEvent">Save Event</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="js/auth.js?v=3"></script>
+    <script src="js/map.js?v=3"></script>
+    <script src="js/voice.js?v=3"></script>
+    <script src="js/navigation.js?v=3"></script>
+    <script src="js/admin.js?v=3"></script>
+    <script src="js/main.js?v=3"></script>
+</body>
+</html>

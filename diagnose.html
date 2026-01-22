@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Diagnostic Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-box {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+        .info { color: blue; }
+        pre {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Backend Connection Diagnostic</h1>
+    
+    <div class="test-box">
+        <h3>Test 1: Direct Fetch to Backend</h3>
+        <button onclick="test1()">Run Test 1</button>
+        <div id="result1"></div>
+    </div>
+
+    <div class="test-box">
+        <h3>Test 2: XMLHttpRequest (Alternative Method)</h3>
+        <button onclick="test2()">Run Test 2</button>
+        <div id="result2"></div>
+    </div>
+
+    <div class="test-box">
+        <h3>Test 3: Check CORS Headers</h3>
+        <button onclick="test3()">Run Test 3</button>
+        <div id="result3"></div>
+    </div>
+
+    <div class="test-box">
+        <h3>Test 4: Add Location (POST Request)</h3>
+        <button onclick="test4()">Run Test 4</button>
+        <div id="result4"></div>
+    </div>
+
+    <div class="test-box">
+        <h3>Test 5: Check window.API_BASE</h3>
+        <button onclick="test5()">Run Test 5</button>
+        <div id="result5"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+
+        // Test 1: Basic Fetch
+        async function test1() {
+            const result = document.getElementById('result1');
+            result.innerHTML = '<p class="info">Testing...</p>';
+            
+            try {
+                console.log('Attempting fetch to:', API_URL);
+                const response = await fetch(API_URL);
+                console.log('Response received:', response);
+                
+                const data = await response.json();
+                console.log('Data:', data);
+                
+                result.innerHTML = `
+                    <p class="success">✅ SUCCESS!</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                    <p>Status: ${response.status}</p>
+                    <p>Headers: ${JSON.stringify([...response.headers.entries()], null, 2)}</p>
+                `;
+            } catch (error) {
+                console.error('Error:', error);
+                result.innerHTML = `
+                    <p class="error">❌ FAILED</p>
+                    <pre>Error: ${error.message}</pre>
+                    <pre>Stack: ${error.stack}</pre>
+                `;
+            }
+        }
+
+        // Test 2: XMLHttpRequest
+        function test2() {
+            const result = document.getElementById('result2');
+            result.innerHTML = '<p class="info">Testing...</p>';
+            
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', API_URL, true);
+            
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    result.innerHTML = `
+                        <p class="success">✅ SUCCESS!</p>
+                        <pre>${xhr.responseText}</pre>
+                        <p>Status: ${xhr.status}</p>
+                    `;
+                } else {
+                    result.innerHTML = `
+                        <p class="error">❌ FAILED</p>
+                        <p>Status: ${xhr.status}</p>
+                        <pre>${xhr.responseText}</pre>
+                    `;
+                }
+            };
+            
+            xhr.onerror = function() {
+                result.innerHTML = `
+                    <p class="error">❌ NETWORK ERROR</p>
+                    <p>Could not connect to backend</p>
+                `;
+            };
+            
+            xhr.send();
+        }
+
+        // Test 3: CORS Check
+        async function test3() {
+            const result = document.getElementById('result3');
+            result.innerHTML = '<p class="info">Testing...</p>';
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'OPTIONS'
+                });
+                
+                const corsHeaders = {
+                    'Access-Control-Allow-Origin': response.headers.get('Access-Control-Allow-Origin'),
+                    'Access-Control-Allow-Methods': response.headers.get('Access-Control-Allow-Methods'),
+                    'Access-Control-Allow-Headers': response.headers.get('Access-Control-Allow-Headers')
+                };
+                
+                result.innerHTML = `
+                    <p class="success">✅ CORS Headers:</p>
+                    <pre>${JSON.stringify(corsHeaders, null, 2)}</pre>
+                `;
+            } catch (error) {
+                result.innerHTML = `
+                    <p class="error">❌ FAILED</p>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+
+        // Test 4: POST Request
+        async function test4() {
+            const result = document.getElementById('result4');
+            result.innerHTML = '<p class="info">Testing...</p>';
+            
+            try {
+                const response = await fetch(`${API_URL}/add_location`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: 'Test Location',
+                        latitude: 11.0168,
+                        longitude: 76.9558,
+                        info: 'Diagnostic test location'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                result.innerHTML = `
+                    <p class="success">✅ POST REQUEST SUCCESS!</p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                result.innerHTML = `
+                    <p class="error">❌ FAILED</p>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+
+        // Test 5: Check API_BASE
+        function test5() {
+            const result = document.getElementById('result5');
+            
+            // Check if main.js sets window.API_BASE
+            result.innerHTML = `
+                <p class="info">Checking global variables...</p>
+                <p>window.API_BASE: <strong>${window.API_BASE || 'NOT SET'}</strong></p>
+                <p>Expected: <strong>http://localhost:5000</strong></p>
+                ${window.API_BASE === 'http://localhost:5000' 
+                    ? '<p class="success">✅ Correct!</p>' 
+                    : '<p class="error">❌ Mismatch! This is the problem.</p>'}
+            `;
+        }
+
+        // Auto-run Test 1 on page load
+        window.onload = () => {
+            console.log('Page loaded, running automatic test...');
+            test1();
+        };
+    </script>
+</body>
+</html>

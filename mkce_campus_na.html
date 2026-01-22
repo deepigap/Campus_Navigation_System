@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IIT Madras Campus Navigator</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Auth Container */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-header h1 {
+            color: #1e3c72;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .auth-header p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .auth-form h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #1e3c72;
+            border: 2px solid #1e3c72;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+
+        .auth-switch a {
+            color: #1e3c72;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-switch a:hover {
+            text-decoration: underline;
+        }
+
+        /* Dashboard */
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: #f8f9fa;
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            color: #1e3c72;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .voice-toggle-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .voice-toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #666;
+            transition: color 0.3s ease;
+        }
+
+        .voice-toggle-label:hover {
+            color: #1e3c72;
+        }
+
+        .voice-toggle-label input[type="checkbox"] {
+            display: none;
+        }
+
+        .toggle-slider {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: #ccc;
+            border-radius: 12px;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .voice-toggle-label input[type="checkbox"]:checked + .toggle-slider {
+            background: #1e3c72;
+        }
+
+        .voice-toggle-label input[type="checkbox"]:checked + .toggle-slider::before {
+            transform: translateX(26px);
+        }
+
+        .voice-toggle-label i {
+            color: #1e3c72;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .user-info span:first-child {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-info span:last-child {
+            font-size: 0.85rem;
+            color: #666;
+            background: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .dashboard-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            color: #666;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: #f8f9fa;
+            color: #1e3c72;
+        }
+
+        .nav-item.active {
+            background: #e3f2fd;
+            color: #1e3c72;
+            border-left-color: #1e3c72;
+        }
+
+        .nav-item i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-panel {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            color: #333;
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        .map-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            height: calc(100vh - 200px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #campusMap {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: #f0f4f0;
+            border-radius: 10px;
+            overflow: auto;
+        }
+
+        .map-svg {
+            width: 100%;
+            height: 100%;
+            min-width: 1200px;
+            min-height: 800px;
+        }
+
+        .building {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .building:hover {
+            filter: brightness(0.8);
+            stroke-width: 3;
+        }
+
+        .building-label {
+            font-size: 10px;
+            font-weight: 600;
+            pointer-events: none;
+            fill: #333;
+        }
+
+        .road {
+            fill: none;
+            stroke: #999;
+            stroke-width: 3;
+        }
+
+        .path-line {
+            fill: none;
+            stroke: #ff4444;
+            stroke-width: 4;
+            stroke-dasharray: 10, 5;
+            animation: dash 30s linear infinite;
+        }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -1000;
+            }
+        }
+
+        .marker {
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .directions-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .directions-input {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .input-group select,
+        .input-group input {
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .input-group select:focus,
+        .input-group input:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+
+        .directions-results {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .directions-results.active {
+            display: block;
+        }
+
+        .route-summary {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1e3c72;
+        }
+
+        .route-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .route-stat {
+            text-align: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .route-stat i {
+            color: #1e3c72;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .route-stat .value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .route-stat .label {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .step-by-step-directions {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #1e3c72;
+        }
+
+        .step-by-step-directions h4 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .direction-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 3px solid #1e3c72;
+        }
+
+        .step-number {
+            background: #1e3c72;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-instruction {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .step-distance {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .voice-navigation-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .voice-nav-btn {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .voice-nav-btn:hover {
+            background: #2a5298;
+        }
+
+        .voice-nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 3000;
+            animation: slideInRight 0.3s ease-out;
+            max-width: 400px;
+        }
+
+        .notification.success { background: #28a745; }
+        .notification.error { background: #dc3545; }
+        .notification.info { background: #17a2b8; }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .building-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            max-height: calc(100vh - 300px);
+            overflow-y: auto;
+        }
+
+        .building-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .building-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .building-card h3 {
+            color: #1e3c72;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .building-card p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                display: flex;
+                overflow-x: auto;
+            }
+            
+            .nav-item {
+                white-space: nowrap;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+            }
+            
+            .nav-item.active {
+                border-left: none;
+                border-bottom-color: #1e3c72;
+            }
+        }
+
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+        }
+
+        /* Voice Control Styles */
+        .voice-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .voice-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.3);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(30, 60, 114, 0.4);
+        }
+
+        .voice-btn.listening {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        .voice-btn.speaking {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .voice-status {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            min-width: 120px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .voice-status.show {
+            opacity: 1;
+        }
+
+
+        .voice-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2500;
+            display: none;
+        }
+
+        .voice-overlay.show {
+            display: block;
+        }
+
+        .voice-feedback {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            z-index: 2600;
+            display: none;
+            max-width: 80%;
+            text-align: center;
+        }
+
+        .voice-feedback.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Signup Container -->
+    <div id="auth-container" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1><i class="fas fa-map-marked-alt"></i> IIT Madras Navigator</h1>
+                <p>Indian Institute of Technology Madras Campus Navigation</p>
+            </div>
+            
+            <div id="login-form" class="auth-form active">
+                <h2>Login</h2>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="your.email@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginUserType">Login As</label>
+                        <select id="loginUserType" required>
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+                <p class="auth-switch">Don't have an account? <a href="#" id="showSignup">Sign Up</a></p>
+            </div>
+
+            <div id="signup-form" class="auth-form">
+                <h2>Sign Up</h2>
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input type="text" id="signupName" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email (Gmail only)</label>
+                        <input type="email" id="signupEmail" placeholder="your.email@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" placeholder="Minimum 6 characters" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupConfirmPassword">Confirm Password</label>
+                        <input type="password" id="signupConfirmPassword" placeholder="Re-enter password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Sign Up</button>
+                </form>
+                <p class="auth-switch">Already have an account? <a href="#" id="showLogin">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Container -->
+    <div id="dashboard-container" class="dashboard-container hidden">
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1><i class="fas fa-map-marked-alt"></i> IIT Madras Navigator</h1>
+            </div>
+            <div class="header-right">
+                <div class="voice-toggle-container">
+                    <label class="voice-toggle-label">
+                        <input type="checkbox" id="voiceAssistanceToggle" checked>
+                        <span class="toggle-slider"></span>
+                        <i class="fas fa-microphone"></i>
+                        Voice Assistance
+                    </label>
+                </div>
+                <div class="user-info">
+                    <span id="userName">User</span>
+                    <span id="userType">User</span>
+                </div>
+                <button id="logoutBtn" class="btn-secondary">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <aside class="sidebar">
+                <nav class="nav-menu">
+                    <a class="nav-item active" data-section="map">
+                        <i class="fas fa-map"></i> Campus Map
+                    </a>
+                    <a class="nav-item" data-section="directions">
+                        <i class="fas fa-route"></i> Directions
+                    </a>
+                    <a class="nav-item" data-section="buildings">
+                        <i class="fas fa-building"></i> Buildings
+                    </a>
+                </nav>
+            </aside>
+
+            <main class="main-panel">
+                <!-- Map Section -->
+                <section id="map-section" class="content-section active">
+                    <div class="section-header">
+                        <h2>Campus Map</h2>
+                    </div>
+                    <div class="map-container">
+                        <div id="campusMap"></div>
+                    </div>
+                </section>
+
+                <!-- Directions Section -->
+                <section id="directions-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Get Directions</h2>
+                    </div>
+                    <div class="directions-panel">
+                        <div class="directions-input">
+                            <div class="input-group">
+                                <label for="startPoint">Starting Point</label>
+                                <select id="startPoint">
+                                    <option value="">Select Starting Location</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="endPoint">Destination</label>
+                                <select id="endPoint">
+                                    <option value="">Select Destination</option>
+                                </select>
+                            </div>
+                            <button id="getDirectionsBtn" class="btn-primary">
+                                <i class="fas fa-route"></i> Get Directions
+                            </button>
+                        </div>
+                        <div id="directionsResults" class="directions-results"></div>
+                    </div>
+                </section>
+
+                <!-- Buildings Section -->
+                <section id="buildings-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Campus Buildings</h2>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" id="buildingSearch" placeholder="Search buildings...">
+                    </div>
+                    <div class="building-list" id="buildingList"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="tooltip" class="tooltip"></div>
+
+    <!-- Voice Controls -->
+    <div class="voice-controls" id="voiceControls" style="display: none;">
+        <div class="voice-status" id="voiceStatus">Ready to listen</div>
+        <button class="voice-btn" id="voiceBtn" title="Click to start voice command">
+            <i class="fas fa-microphone"></i>
+        </button>
+    </div>
+
+    <!-- Voice Overlay -->
+    <div class="voice-overlay" id="voiceOverlay"></div>
+
+    <!-- Voice Feedback -->
+    <div class="voice-feedback" id="voiceFeedback"></div>
+
+
+    <script>
+        class CampusNavigator {
+            constructor() {
+                this.currentUser = null;
+                this.users = [];
+                this.ADMIN_EMAIL = 'admin@iitm.ac.in';
+                this.ADMIN_PASSWORD = 'admin123';
+                this.currentPath = null;
+                
+                // Voice control properties
+                this.recognition = null;
+                this.synthesis = window.speechSynthesis;
+                this.isListening = false;
+                this.isSpeaking = false;
+                this.voiceAssistanceEnabled = true;
+                this.currentRoute = null;
+                this.currentStepIndex = 0;
+                this.voiceCommands = {
+                    'show map': () => this.switchSection('map'),
+                    'go to map': () => this.switchSection('map'),
+                    'get directions': () => this.switchSection('directions'),
+                    'show directions': () => this.switchSection('directions'),
+                    'show buildings': () => this.switchSection('buildings'),
+                    'list buildings': () => this.switchSection('buildings'),
+                    'read directions': () => this.speakDirections(),
+                    'speak directions': () => this.speakDirections(),
+                    'start navigation': () => this.startVoiceNavigation(),
+                    'next step': () => this.nextStep(),
+                    'stop navigation': () => this.stopVoiceNavigation(),
+                    'stop': () => this.stopVoice(),
+                    'cancel': () => this.stopVoice(),
+                    'clear search': () => this.clearBuildingSearch(),
+                    'reset map': () => this.resetMap(),
+                    'show all buildings': () => this.showAllBuildings()
+                };
+                
+                // IIT Madras Campus Buildings with grid coordinates
+                this.buildings = {
+                    // Academic Buildings
+                    'central-library': { name: 'Central Library', x: 600, y: 300, color: '#FF6B6B', category: 'Academic', grid: 'H-14' },
+                    'admin-block': { name: 'Administrative Block', x: 650, y: 320, color: '#4ECDC4', category: 'Administration', grid: 'G-14' },
+                    'cse-dept': { name: 'Computer Science & Engineering', x: 700, y: 350, color: '#95E1D3', category: 'Department', grid: 'E-15' },
+                    'mechanical-dept': { name: 'Mechanical Engineering', x: 550, y: 350, color: '#F38181', category: 'Department', grid: 'F-14' },
+                    'electrical-dept': { name: 'Electrical Engineering', x: 600, y: 380, color: '#AA96DA', category: 'Department', grid: 'F-16' },
+                    'civil-dept': { name: 'Civil Engineering', x: 700, y: 380, color: '#FCBAD3', category: 'Department', grid: 'E-15' },
+                    'chemical-dept': { name: 'Chemical Engineering', x: 750, y: 350, color: '#FFFFD2', category: 'Department', grid: 'E-14' },
+                    'aerospace-dept': { name: 'Aerospace Engineering', x: 400, y: 300, color: '#A8D8EA', category: 'Department', grid: 'D-13' },
+                    'ocean-dept': { name: 'Ocean Engineering', x: 350, y: 320, color: '#AA96DA', category: 'Department', grid: 'C-14' },
+                    'biotechnology': { name: 'Bio-Technology', x: 450, y: 380, color: '#FFD93D', category: 'Department', grid: 'D-15' },
+                    'physics-dept': { name: 'Physics Department', x: 650, y: 420, color: '#6BCB77', category: 'Department', grid: 'G-16' },
+                    'chemistry-dept': { name: 'Chemistry Department', x: 650, y: 450, color: '#4D96FF', category: 'Department', grid: 'G-16' },
+                    'mathematics-dept': { name: 'Mathematics Department', x: 650, y: 370, color: '#FF6B9D', category: 'Department', grid: 'G-15' },
+                    'humanities': { name: 'Humanities & Social Sciences', x: 600, y: 340, color: '#C44569', category: 'Department', grid: 'G-14' },
+                    
+                    // Hostels
+                    'krishna-hostel': { name: 'Krishna Hostel', x: 700, y: 500, color: '#FFA07A', category: 'Hostel', grid: 'G-19' },
+                    'ganga-hostel': { name: 'Ganga Hostel', x: 850, y: 460, color: '#98D8C8', category: 'Hostel', grid: 'K-17' },
+                    'yamuna-hostel': { name: 'Yamuna Hostel', x: 850, y: 480, color: '#F7DC6F', category: 'Hostel', grid: 'K-17' },
+                    'godavari-hostel': { name: 'Godavari Hostel', x: 780, y: 470, color: '#BB8FCE', category: 'Hostel', grid: 'J-17' },
+                    'cauvery-hostel': { name: 'Cauvery Hostel', x: 750, y: 500, color: '#85C1E2', category: 'Hostel', grid: 'H-18' },
+                    'brahmaputra-hostel': { name: 'Brahmaputra Hostel', x: 730, y: 510, color: '#F8B500', category: 'Hostel', grid: 'H-19' },
+                    'narmada-hostel': { name: 'Narmada Hostel', x: 730, y: 490, color: '#DE6FA1', category: 'Hostel', grid: 'I-18' },
+                    'pamba-hostel': { name: 'Pamba Hostel', x: 830, y: 420, color: '#A8E6CF', category: 'Hostel', grid: 'K-16' },
+                    'sindhu-hostel': { name: 'Sindhu Hostel', x: 850, y: 420, color: '#FFD3B6', category: 'Hostel', grid: 'K-16' },
+                    
+                    // Common Facilities
+                    'sac': { name: 'Student Activity Centre (SAC)', x: 880, y: 400, color: '#FF6F61', category: 'Common', grid: 'K-15' },
+                    'hospital': { name: 'Hospital', x: 520, y: 280, color: '#E74C3C', category: 'Facility', grid: 'G-12' },
+                    'canteen': { name: 'Canteen & Food Court', x: 550, y: 320, color: '#3498DB', category: 'Facility', grid: 'F-13' },
+                    'gym': { name: 'Sports Complex', x: 700, y: 460, color: '#27AE60', category: 'Sports', grid: 'G-17' },
+                    'swimming-pool': { name: 'Swimming Pool', x: 760, y: 400, color: '#1ABC9C', category: 'Sports', grid: 'J-15' },
+                    'central-workshop': { name: 'Central Workshop', x: 500, y: 320, color: '#95A5A6', category: 'Facility', grid: 'F-13' },
+                    'ic-sr': { name: 'IC & SR Centre', x: 600, y: 310, color: '#E67E22', category: 'Centre', grid: 'G-13' },
+                    'academic-complex': { name: 'Academic Complex', x: 550, y: 290, color: '#9B59B6', category: 'Academic', grid: 'F-12' },
+                    'oat': { name: 'Open Air Theatre', x: 750, y: 390, color: '#F39C12', category: 'Common', grid: 'H-15' },
+                    
+                    // Gates
+                    'main-gate': { name: 'Main Gate (IN)', x: 250, y: 400, color: '#2C3E50', category: 'Gate', grid: 'Entry' },
+                };
+
+                this.init();
+            }
+
+            init() {
+                this.ensureAdminAccount();
+                this.setupEventListeners();
+                this.initializeVoiceControls();
+            }
+
+            setupEventListeners() {
+                document.getElementById('showSignup').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.showSignupForm();
+                });
+
+                document.getElementById('showLogin').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.showLoginForm();
+                });
+
+                document.getElementById('loginForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleLogin();
+                });
+
+                document.getElementById('signupForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleSignup();
+                });
+
+                document.getElementById('logoutBtn').addEventListener('click', () => {
+                    this.handleLogout();
+                });
+
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        this.switchSection(item.dataset.section);
+                    });
+                });
+
+                document.getElementById('getDirectionsBtn').addEventListener('click', () => {
+                    this.getDirections();
+                });
+
+                document.getElementById('buildingSearch').addEventListener('input', (e) => {
+                    this.searchBuildings(e.target.value);
+                });
+
+                // Voice control event listeners
+                document.getElementById('voiceBtn').addEventListener('click', () => {
+                    this.toggleVoiceRecognition();
+                });
+
+                // Voice assistance toggle
+                document.getElementById('voiceAssistanceToggle').addEventListener('change', (e) => {
+                    this.toggleVoiceAssistance(e.target.checked);
+                });
+
+
+                // Keyboard shortcuts for voice control
+                document.addEventListener('keydown', (e) => {
+                    // Space bar to toggle voice recognition (when not in input fields)
+                    if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
+                        e.preventDefault();
+                        this.toggleVoiceRecognition();
+                    }
+                    
+                    // Escape to stop voice
+                    if (e.code === 'Escape') {
+                        if (this.isListening || this.isSpeaking) {
+                            this.stopVoice();
+                        }
+                    }
+                });
+            }
+
+            showSignupForm() {
+                document.getElementById('login-form').classList.remove('active');
+                document.getElementById('signup-form').classList.add('active');
+            }
+
+            showLoginForm() {
+                document.getElementById('signup-form').classList.remove('active');
+                document.getElementById('login-form').classList.add('active');
+            }
+
+            handleLogin() {
+                const email = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                const userType = document.getElementById('loginUserType').value;
+
+                if (!email || !password) {
+                    this.showNotification('Please fill all fields', 'error');
+                    return;
+                }
+
+                const user = this.users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+                if (!user) {
+                    this.showNotification('Account not found. Please sign up first.', 'error');
+                    return;
+                }
+
+                if (user.password !== password) {
+                    this.showNotification('Incorrect password', 'error');
+                    return;
+                }
+
+                if (user.userType !== userType) {
+                    this.showNotification(`This account is registered as ${user.userType}. Please select correct user type.`, 'error');
+                    return;
+                }
+
+                this.currentUser = { name: user.name, email: user.email, userType: user.userType };
+                this.showDashboard();
+                this.showNotification(`Welcome back, ${user.name}!`, 'success');
+                
+                // Welcome voice message
+                setTimeout(() => {
+                    this.speakResponse(`Welcome back, ${user.name}! You can now use voice commands to navigate the campus. Say "help" to see available commands.`);
+                }, 1000);
+                
+                document.getElementById('loginForm').reset();
+            }
+
+            handleSignup() {
+                const name = document.getElementById('signupName').value.trim();
+                const email = document.getElementById('signupEmail').value.trim();
+                const password = document.getElementById('signupPassword').value;
+                const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+                if (!name || !email || !password || !confirmPassword) {
+                    this.showNotification('Please fill all fields', 'error');
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    this.showNotification('Passwords do not match', 'error');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    this.showNotification('Password must be at least 6 characters', 'error');
+                    return;
+                }
+
+                if (!this.isGmailAddress(email)) {
+                    this.showNotification('Please use a valid Gmail address', 'error');
+                    return;
+                }
+
+                if (this.users.find(u => u.email.toLowerCase() === email.toLowerCase())) {
+                    this.showNotification('Email already registered. Please login.', 'error');
+                    return;
+                }
+
+                this.users.push({ name, email, password, userType: 'user' });
+                this.currentUser = { name, email, userType: 'user' };
+                this.showDashboard();
+                this.showNotification(`Welcome, ${name}! Your account has been created successfully.`, 'success');
+                
+                // Welcome voice message for new users
+                setTimeout(() => {
+                    this.speakResponse(`Welcome to IIT Madras Campus Navigator, ${name}! You can now use voice commands to explore the campus. Say "help" to see available commands.`);
+                }, 1000);
+                
+                document.getElementById('signupForm').reset();
+            }
+
+            handleLogout() {
+                const userName = this.currentUser.name;
+                this.currentUser = null;
+                this.showAuthContainer();
+                this.showNotification(`Goodbye, ${userName}!`, 'info');
+            }
+
+            showAuthContainer() {
+                document.getElementById('auth-container').classList.remove('hidden');
+                document.getElementById('dashboard-container').classList.add('hidden');
+                this.showLoginForm();
+            }
+
+            showDashboard() {
+                document.getElementById('auth-container').classList.add('hidden');
+                document.getElementById('dashboard-container').classList.remove('hidden');
+                
+                document.getElementById('userName').textContent = this.currentUser.name;
+                document.getElementById('userType').textContent = this.currentUser.userType.toUpperCase();
+                
+                this.renderCampusMap();
+                this.populateLocationDropdowns();
+                this.renderBuildingList();
+            }
+
+            ensureAdminAccount() {
+                if (!this.users.find(u => u.email.toLowerCase() === this.ADMIN_EMAIL.toLowerCase())) {
+                    this.users.push({ 
+                        name: 'Admin', 
+                        email: this.ADMIN_EMAIL, 
+                        password: this.ADMIN_PASSWORD, 
+                        userType: 'admin' 
+                    });
+                }
+            }
+
+            isGmailAddress(email) {
+                return /^[a-z0-9._%+-]+@gmail\.com$/i.test(email.trim());
+            }
+
+            switchSection(section) {
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelector(`[data-section="${section}"]`).classList.add('active');
+
+                document.querySelectorAll('.content-section').forEach(sec => {
+                    sec.classList.remove('active');
+                });
+                document.getElementById(`${section}-section`).classList.add('active');
+            }
+
+            renderCampusMap() {
+                const mapDiv = document.getElementById('campusMap');
+                
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('class', 'map-svg');
+                svg.setAttribute('viewBox', '0 0 1200 800');
+                svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+                // Add grid background
+                const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+                const pattern = document.createElementNS('http://www.w3.org/2000/svg', 'pattern');
+                pattern.setAttribute('id', 'grid');
+                pattern.setAttribute('width', '40');
+                pattern.setAttribute('height', '40');
+                pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+                
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', 'M 40 0 L 0 0 0 40');
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke', '#e0e0e0');
+                path.setAttribute('stroke-width', '1');
+                
+                pattern.appendChild(path);
+                defs.appendChild(pattern);
+                svg.appendChild(defs);
+
+                const gridRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                gridRect.setAttribute('width', '1200');
+                gridRect.setAttribute('height', '800');
+                gridRect.setAttribute('fill', 'url(#grid)');
+                svg.appendChild(gridRect);
+
+                // Draw roads
+                this.drawRoads(svg);
+
+                // Draw buildings
+                Object.entries(this.buildings).forEach(([id, building]) => {
+                    const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                    group.setAttribute('class', 'building');
+                    group.setAttribute('data-id', id);
+
+                    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    rect.setAttribute('x', building.x - 25);
+                    rect.setAttribute('y', building.y - 25);
+                    rect.setAttribute('width', '50');
+                    rect.setAttribute('height', '50');
+                    rect.setAttribute('fill', building.color);
+                    rect.setAttribute('stroke', '#333');
+                    rect.setAttribute('stroke-width', '2');
+                    rect.setAttribute('rx', '5');
+
+                    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    icon.setAttribute('x', building.x);
+                    icon.setAttribute('y', building.y + 5);
+                    icon.setAttribute('text-anchor', 'middle');
+                    icon.setAttribute('font-size', '20');
+                    icon.textContent = this.getBuildingIcon(building.category);
+
+                    group.appendChild(rect);
+                    group.appendChild(icon);
+
+                    group.addEventListener('mouseenter', (e) => {
+                        this.showTooltip(e, building.name, building.grid);
+                    });
+
+                    group.addEventListener('mouseleave', () => {
+                        this.hideTooltip();
+                    });
+
+                    group.addEventListener('click', () => {
+                        this.showBuildingInfo(id, building);
+                    });
+
+                    svg.appendChild(group);
+
+                    // Add label
+                    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    label.setAttribute('x', building.x);
+                    label.setAttribute('y', building.y + 40);
+                    label.setAttribute('text-anchor', 'middle');
+                    label.setAttribute('class', 'building-label');
+                    label.textContent = building.name.length > 20 ? building.name.substring(0, 18) + '...' : building.name;
+                    svg.appendChild(label);
+                });
+
+                mapDiv.innerHTML = '';
+                mapDiv.appendChild(svg);
+            }
+
+            drawRoads(svg) {
+                const roads = [
+                    { x1: 300, y1: 400, x2: 900, y2: 400, name: 'Main Road' },
+                    { x1: 600, y1: 250, x2: 600, y2: 550, name: 'Central Avenue' },
+                    { x1: 700, y1: 300, x2: 700, y2: 550, name: 'Academic Road' },
+                    { x1: 400, y1: 300, x2: 800, y2: 300, name: 'North Road' },
+                    { x1: 500, y1: 350, x2: 750, y2: 350, name: 'Department Road' }
+                ];
+
+                roads.forEach(road => {
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', road.x1);
+                    line.setAttribute('y1', road.y1);
+                    line.setAttribute('x2', road.x2);
+                    line.setAttribute('y2', road.y2);
+                    line.setAttribute('class', 'road');
+                    svg.appendChild(line);
+                });
+            }
+
+            getBuildingIcon(category) {
+                const icons = {
+                    'Academic': '📚',
+                    'Department': '🏛️',
+                    'Hostel': '🏠',
+                    'Common': '🏢',
+                    'Facility': '🏥',
+                    'Sports': '⚽',
+                    'Centre': '🔬',
+                    'Administration': '🏛️',
+                    'Gate': '🚪'
+                };
+                return icons[category] || '🏢';
+            }
+
+            showTooltip(e, name, grid) {
+                const tooltip = document.getElementById('tooltip');
+                tooltip.textContent = `${name} (${grid})`;
+                tooltip.style.display = 'block';
+                tooltip.style.left = (e.pageX + 10) + 'px';
+                tooltip.style.top = (e.pageY - 30) + 'px';
+            }
+
+            hideTooltip() {
+                document.getElementById('tooltip').style.display = 'none';
+            }
+
+            showBuildingInfo(id, building) {
+                this.showNotification(`${building.name} - Location: ${building.grid}`, 'info');
+                
+                // Auto-fill destination in directions
+                document.getElementById('endPoint').value = id;
+                this.switchSection('directions');
+            }
+
+            populateLocationDropdowns() {
+                const startSelect = document.getElementById('startPoint');
+                const endSelect = document.getElementById('endPoint');
+
+                startSelect.innerHTML = '<option value="">Select Starting Point</option>';
+                endSelect.innerHTML = '<option value="">Select Destination</option>';
+
+                Object.entries(this.buildings).forEach(([key, building]) => {
+                    const option1 = document.createElement('option');
+                    option1.value = key;
+                    option1.textContent = `${building.name} (${building.grid})`;
+                    startSelect.appendChild(option1);
+
+                    const option2 = document.createElement('option');
+                    option2.value = key;
+                    option2.textContent = `${building.name} (${building.grid})`;
+                    endSelect.appendChild(option2);
+                });
+            }
+
+            getDirections() {
+                const startKey = document.getElementById('startPoint').value;
+                const endKey = document.getElementById('endPoint').value;
+
+                if (!startKey || !endKey) {
+                    this.showNotification('Please select both start and end points', 'error');
+                    return;
+                }
+
+                if (startKey === endKey) {
+                    this.showNotification('Start and end points cannot be the same', 'error');
+                    return;
+                }
+
+                const start = this.buildings[startKey];
+                const end = this.buildings[endKey];
+
+                const distance = this.calculateDistance(start, end);
+                const duration = Math.ceil(distance / 80); // ~80m per minute walking
+
+                // Generate step-by-step route
+                this.currentRoute = this.generateStepByStepRoute(start, end);
+                this.currentStepIndex = 0;
+
+                this.displayDirections(start, end, distance, duration);
+                this.displayStepByStepDirections(this.currentRoute);
+                this.drawPath(start, end);
+                this.showNotification('Route calculated successfully!', 'success');
+
+                // Auto-start voice navigation if enabled
+                if (this.voiceAssistanceEnabled) {
+                    setTimeout(() => {
+                        this.startVoiceNavigation();
+                    }, 1000);
+                }
+            }
+
+            calculateDistance(start, end) {
+                const dx = end.x - start.x;
+                const dy = end.y - start.y;
+                return Math.sqrt(dx * dx + dy * dy);
+            }
+
+            displayDirections(start, end, distance, duration) {
+                const resultsDiv = document.getElementById('directionsResults');
+                
+                const html = `
+                    <div class="route-summary">
+                        <h3>🗺️ Route Summary</h3>
+                        <div class="route-info">
+                            <div class="route-stat">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <div class="value">${start.name}</div>
+                                <div class="label">From (${start.grid})</div>
+                            </div>
+                            <div class="route-stat">
+                                <i class="fas fa-flag-checkered"></i>
+                                <div class="value">${end.name}</div>
+                                <div class="label">To (${end.grid})</div>
+                            </div>
+                            <div class="route-stat">
+                                <i class="fas fa-road"></i>
+                                <div class="value">${Math.round(distance)}m</div>
+                                <div class="label">Distance</div>
+                            </div>
+                            <div class="route-stat">
+                                <i class="fas fa-clock"></i>
+                                <div class="value">${duration} min</div>
+                                <div class="label">Walking Time</div>
+                            </div>
+                        </div>
+                        <p style="margin-top: 15px; color: #666;">
+                            <i class="fas fa-info-circle"></i> 
+                            Follow the red path on the map to reach your destination
+                        </p>
+                    </div>
+                `;
+
+                resultsDiv.innerHTML = html;
+                resultsDiv.classList.add('active');
+            }
+
+            drawPath(start, end) {
+                const svg = document.querySelector('.map-svg');
+                
+                // Remove existing path
+                const existingPath = svg.querySelector('.path-line');
+                if (existingPath) {
+                    existingPath.remove();
+                }
+
+                // Draw new path
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', start.x);
+                line.setAttribute('y1', start.y);
+                line.setAttribute('x2', end.x);
+                line.setAttribute('y2', end.y);
+                line.setAttribute('class', 'path-line');
+                svg.appendChild(line);
+
+                // Add markers
+                this.addMarker(svg, start, '🚩');
+                this.addMarker(svg, end, '🏁');
+
+                // Switch to map view to show the path
+                this.switchSection('map');
+            }
+
+            addMarker(svg, location, icon) {
+                const existingMarkers = svg.querySelectorAll('.marker');
+                existingMarkers.forEach(m => m.remove());
+
+                const marker = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                marker.setAttribute('x', location.x);
+                marker.setAttribute('y', location.y - 35);
+                marker.setAttribute('text-anchor', 'middle');
+                marker.setAttribute('font-size', '30');
+                marker.setAttribute('class', 'marker');
+                marker.textContent = icon;
+                svg.appendChild(marker);
+            }
+
+            renderBuildingList() {
+                const listDiv = document.getElementById('buildingList');
+                listDiv.innerHTML = '';
+
+                Object.entries(this.buildings).forEach(([id, building]) => {
+                    const card = document.createElement('div');
+                    card.className = 'building-card';
+                    card.innerHTML = `
+                        <h3>${this.getBuildingIcon(building.category)} ${building.name}</h3>
+                        <p><strong>Category:</strong> ${building.category}</p>
+                        <p><strong>Grid Location:</strong> ${building.grid}</p>
+                    `;
+                    
+                    card.addEventListener('click', () => {
+                        this.showBuildingInfo(id, building);
+                    });
+                    
+                    listDiv.appendChild(card);
+                });
+            }
+
+            searchBuildings(query) {
+                const cards = document.querySelectorAll('.building-card');
+                const searchLower = query.toLowerCase();
+
+                cards.forEach(card => {
+                    const text = card.textContent.toLowerCase();
+                    if (text.includes(searchLower)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                
+                const icon = type === 'success' ? 'check-circle' : 
+                            type === 'error' ? 'exclamation-circle' : 'info-circle';
+                
+                notification.innerHTML = `
+                    <i class="fas fa-${icon}"></i>
+                    <span>${message}</span>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 4000);
+            }
+
+            // Voice Control Methods
+            initializeVoiceControls() {
+                // Check for speech recognition support
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    this.recognition = new SpeechRecognition();
+                    this.recognition.continuous = false;
+                    this.recognition.interimResults = false;
+                    this.recognition.lang = 'en-US';
+
+                    this.recognition.onstart = () => {
+                        this.isListening = true;
+                        this.updateVoiceUI('listening', 'Listening...');
+                        this.showVoiceFeedback('Listening...');
+                    };
+
+                    this.recognition.onresult = (event) => {
+                        const transcript = event.results[0][0].transcript.toLowerCase().trim();
+                        this.processVoiceCommand(transcript);
+                    };
+
+                    this.recognition.onerror = (event) => {
+                        console.error('Speech recognition error:', event.error);
+                        this.updateVoiceUI('ready', 'Error occurred');
+                        this.showVoiceFeedback('Sorry, I didn\'t catch that. Please try again.');
+                        this.isListening = false;
+                    };
+
+                    this.recognition.onend = () => {
+                        this.isListening = false;
+                        this.updateVoiceUI('ready', 'Ready to listen');
+                    };
+                } else {
+                    console.warn('Speech recognition not supported');
+                    document.getElementById('voiceBtn').style.display = 'none';
+                }
+
+                // Check for speech synthesis support
+                if (!this.synthesis) {
+                    console.warn('Speech synthesis not supported');
+                }
+            }
+
+            toggleVoiceRecognition() {
+                if (!this.recognition) {
+                    this.showNotification('Voice recognition not supported in this browser', 'error');
+                    return;
+                }
+
+                if (this.isListening) {
+                    this.recognition.stop();
+                } else {
+                    this.recognition.start();
+                }
+            }
+
+
+            extractBuildingName(transcript) {
+                // Remove common command words and extract building name
+                const words = transcript.toLowerCase()
+                    .replace(/find|search|navigate to|go to|directions to|what is|tell me about/gi, '')
+                    .trim()
+                    .split(' ');
+
+                // Try to match building names
+                for (const [key, building] of Object.entries(this.buildings)) {
+                    const buildingWords = building.name.toLowerCase().split(' ');
+                    if (buildingWords.some(word => words.includes(word))) {
+                        return key;
+                    }
+                }
+
+                return null;
+            }
+
+            searchBuildingByName(buildingKey) {
+                if (buildingKey && this.buildings[buildingKey]) {
+                    const building = this.buildings[buildingKey];
+                    this.switchSection('buildings');
+                    document.getElementById('buildingSearch').value = building.name;
+                    this.searchBuildings(building.name);
+                    this.speakResponse(`Found ${building.name}. It's located at ${building.grid}.`);
+                } else {
+                    this.speakResponse('Sorry, I couldn\'t find that building. Please try a different name.');
+                }
+            }
+
+            navigateToBuilding(buildingKey) {
+                if (buildingKey && this.buildings[buildingKey]) {
+                    const building = this.buildings[buildingKey];
+                    document.getElementById('endPoint').value = buildingKey;
+                    this.switchSection('directions');
+                    this.speakResponse(`Getting directions to ${building.name}. Please select your starting point.`);
+                } else {
+                    this.speakResponse('Sorry, I couldn\'t find that building. Please try a different name.');
+                }
+            }
+
+            getBuildingInfo(buildingKey) {
+                if (buildingKey && this.buildings[buildingKey]) {
+                    const building = this.buildings[buildingKey];
+                    const info = `${building.name} is a ${building.category} building located at grid ${building.grid} on the campus map.`;
+                    this.speakResponse(info);
+                    this.showNotification(info, 'info');
+                } else {
+                    this.speakResponse('Sorry, I couldn\'t find information about that building.');
+                }
+            }
+
+            speakDirections() {
+                const directionsDiv = document.getElementById('directionsResults');
+                if (directionsDiv && directionsDiv.classList.contains('active')) {
+                    const routeSummary = directionsDiv.querySelector('.route-summary');
+                    if (routeSummary) {
+                        const text = routeSummary.textContent;
+                        this.speakResponse(text);
+                    } else {
+                        this.speakResponse('No directions available. Please get directions first.');
+                    }
+                } else {
+                    this.speakResponse('No directions available. Please get directions first.');
+                }
+            }
+
+            speakResponse(text) {
+                if (!this.synthesis) return;
+
+                // Stop any current speech
+                this.synthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                utterance.volume = 0.8;
+
+                utterance.onstart = () => {
+                    this.isSpeaking = true;
+                    this.updateVoiceUI('speaking', 'Speaking...');
+                };
+
+                utterance.onend = () => {
+                    this.isSpeaking = false;
+                    this.updateVoiceUI('ready', 'Ready to listen');
+                };
+
+                this.synthesis.speak(utterance);
+            }
+
+            stopVoice() {
+                if (this.isListening && this.recognition) {
+                    this.recognition.stop();
+                }
+                if (this.isSpeaking && this.synthesis) {
+                    this.synthesis.cancel();
+                }
+                this.updateVoiceUI('ready', 'Ready to listen');
+                this.showVoiceFeedback('Voice control stopped');
+            }
+
+            updateVoiceUI(state, statusText) {
+                const voiceBtn = document.getElementById('voiceBtn');
+                const voiceStatus = document.getElementById('voiceStatus');
+                
+                voiceBtn.className = `voice-btn ${state}`;
+                voiceStatus.textContent = statusText;
+                voiceStatus.classList.add('show');
+                
+                setTimeout(() => {
+                    voiceStatus.classList.remove('show');
+                }, 2000);
+            }
+
+            showVoiceFeedback(message) {
+                const feedback = document.getElementById('voiceFeedback');
+                feedback.textContent = message;
+                feedback.classList.add('show');
+                
+                setTimeout(() => {
+                    feedback.classList.remove('show');
+                }, 3000);
+            }
+
+
+            toggleVoiceAssistance(enabled) {
+                this.voiceAssistanceEnabled = enabled;
+                const voiceControls = document.getElementById('voiceControls');
+                
+                if (enabled) {
+                    voiceControls.style.display = 'flex';
+                    this.showNotification('Voice assistance enabled', 'success');
+                } else {
+                    voiceControls.style.display = 'none';
+                    this.stopVoice();
+                    this.showNotification('Voice assistance disabled', 'info');
+                }
+            }
+
+            generateStepByStepRoute(start, end) {
+                const steps = [];
+                const dx = end.x - start.x;
+                const dy = end.y - start.y;
+                const totalDistance = Math.sqrt(dx * dx + dy * dy);
+                
+                // Calculate waypoints for more realistic navigation
+                const waypoints = this.calculateWaypoints(start, end);
+                
+                // Starting instruction
+                steps.push({
+                    instruction: `Start from ${start.name}`,
+                    distance: 0,
+                    type: 'start'
+                });
+
+                // Add waypoint instructions
+                waypoints.forEach((waypoint, index) => {
+                    const distance = Math.round(waypoint.distance);
+                    let instruction = '';
+                    
+                    if (waypoint.direction === 'straight') {
+                        instruction = `Continue straight for ${distance} meters`;
+                    } else if (waypoint.direction === 'left') {
+                        instruction = `Turn left and continue for ${distance} meters`;
+                    } else if (waypoint.direction === 'right') {
+                        instruction = `Turn right and continue for ${distance} meters`;
+                    }
+                    
+                    steps.push({
+                        instruction: instruction,
+                        distance: distance,
+                        type: 'waypoint'
+                    });
+                });
+
+                // Final instruction
+                steps.push({
+                    instruction: `You have reached ${end.name}`,
+                    distance: Math.round(totalDistance),
+                    type: 'destination'
+                });
+
+                return steps;
+            }
+
+            calculateWaypoints(start, end) {
+                const waypoints = [];
+                const dx = end.x - start.x;
+                const dy = end.y - start.y;
+                
+                // Simple waypoint calculation - in a real app, this would use actual road data
+                const midX = start.x + dx * 0.5;
+                const midY = start.y + dy * 0.5;
+                
+                // Calculate if we need to turn (simplified logic)
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                let direction = 'straight';
+                
+                if (angle > 45 && angle < 135) {
+                    direction = 'right';
+                } else if (angle > -135 && angle < -45) {
+                    direction = 'left';
+                }
+                
+                waypoints.push({
+                    x: midX,
+                    y: midY,
+                    direction: direction,
+                    distance: Math.sqrt(dx * dx + dy * dy) * 0.5
+                });
+                
+                return waypoints;
+            }
+
+            displayStepByStepDirections(route) {
+                const resultsDiv = document.getElementById('directionsResults');
+                
+                const stepByStepHTML = `
+                    <div class="step-by-step-directions">
+                        <h4><i class="fas fa-route"></i> Step-by-Step Directions</h4>
+                        ${route.map((step, index) => `
+                            <div class="direction-step">
+                                <div class="step-number">${index + 1}</div>
+                                <div class="step-content">
+                                    <div class="step-instruction">${step.instruction}</div>
+                                    ${step.distance > 0 ? `<div class="step-distance">Distance: ${step.distance}m</div>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                        <div class="voice-navigation-controls">
+                            <button class="voice-nav-btn" id="startVoiceNav" onclick="campusNav.startVoiceNavigation()">
+                                <i class="fas fa-play"></i> Start Voice Navigation
+                            </button>
+                            <button class="voice-nav-btn" id="nextStep" onclick="campusNav.nextStep()" disabled>
+                                <i class="fas fa-forward"></i> Next Step
+                            </button>
+                            <button class="voice-nav-btn" id="stopVoiceNav" onclick="campusNav.stopVoiceNavigation()" disabled>
+                                <i class="fas fa-stop"></i> Stop Navigation
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                resultsDiv.innerHTML += stepByStepHTML;
+            }
+
+            startVoiceNavigation() {
+                if (!this.voiceAssistanceEnabled || !this.currentRoute) return;
+                
+                this.currentStepIndex = 0;
+                this.speakCurrentStep();
+                
+                // Update button states
+                document.getElementById('startVoiceNav').disabled = true;
+                document.getElementById('nextStep').disabled = false;
+                document.getElementById('stopVoiceNav').disabled = false;
+                
+                this.showNotification('Voice navigation started', 'success');
+            }
+
+            nextStep() {
+                if (!this.currentRoute || this.currentStepIndex >= this.currentRoute.length - 1) {
+                    this.stopVoiceNavigation();
+                    return;
+                }
+                
+                this.currentStepIndex++;
+                this.speakCurrentStep();
+                
+                // Highlight current step
+                this.highlightCurrentStep();
+            }
+
+            speakCurrentStep() {
+                if (!this.currentRoute || this.currentStepIndex >= this.currentRoute.length) return;
+                
+                const step = this.currentRoute[this.currentStepIndex];
+                let message = `Step ${this.currentStepIndex + 1}: ${step.instruction}`;
+                
+                if (step.distance > 0) {
+                    message += `. Distance: ${step.distance} meters.`;
+                }
+                
+                this.speakResponse(message);
+            }
+
+            highlightCurrentStep() {
+                // Remove previous highlights
+                document.querySelectorAll('.direction-step').forEach(step => {
+                    step.style.background = '#f8f9fa';
+                    step.style.borderLeftColor = '#1e3c72';
+                });
+                
+                // Highlight current step
+                const steps = document.querySelectorAll('.direction-step');
+                if (steps[this.currentStepIndex]) {
+                    steps[this.currentStepIndex].style.background = '#e3f2fd';
+                    steps[this.currentStepIndex].style.borderLeftColor = '#2196f3';
+                }
+            }
+
+            stopVoiceNavigation() {
+                this.currentStepIndex = 0;
+                
+                // Update button states
+                document.getElementById('startVoiceNav').disabled = false;
+                document.getElementById('nextStep').disabled = true;
+                document.getElementById('stopVoiceNav').disabled = true;
+                
+                // Remove highlights
+                document.querySelectorAll('.direction-step').forEach(step => {
+                    step.style.background = '#f8f9fa';
+                    step.style.borderLeftColor = '#1e3c72';
+                });
+                
+                this.speakResponse('Voice navigation stopped');
+                this.showNotification('Voice navigation stopped', 'info');
+            }
+
+            clearBuildingSearch() {
+                const searchInput = document.getElementById('buildingSearch');
+                if (searchInput) {
+                    searchInput.value = '';
+                    this.searchBuildings('');
+                    this.speakResponse('Building search cleared');
+                }
+            }
+
+            resetMap() {
+                const svg = document.querySelector('.map-svg');
+                if (svg) {
+                    // Remove existing path and markers
+                    const existingPath = svg.querySelector('.path-line');
+                    if (existingPath) {
+                        existingPath.remove();
+                    }
+                    const existingMarkers = svg.querySelectorAll('.marker');
+                    existingMarkers.forEach(m => m.remove());
+                    
+                    this.speakResponse('Map reset successfully');
+                }
+            }
+
+            showAllBuildings() {
+                this.switchSection('buildings');
+                this.clearBuildingSearch();
+                this.speakResponse('Showing all campus buildings');
+            }
+
+            // Enhanced voice command processing with better building name matching
+            processVoiceCommand(transcript) {
+                console.log('Voice command:', transcript);
+                this.showVoiceFeedback(`You said: "${transcript}"`);
+
+                // Check for exact matches first
+                if (this.voiceCommands[transcript]) {
+                    this.voiceCommands[transcript]();
+                    this.speakResponse(`Executing: ${transcript}`);
+                    return;
+                }
+
+                // Check for building search commands
+                if (transcript.includes('find') || transcript.includes('search')) {
+                    const buildingName = this.extractBuildingName(transcript);
+                    if (buildingName) {
+                        this.searchBuildingByName(buildingName);
+                        return;
+                    }
+                }
+
+                // Check for navigation commands
+                if (transcript.includes('navigate to') || transcript.includes('go to') || transcript.includes('directions to')) {
+                    const buildingName = this.extractBuildingName(transcript);
+                    if (buildingName) {
+                        this.navigateToBuilding(buildingName);
+                        return;
+                    }
+                }
+
+                // Check for building information requests
+                if (transcript.includes('what is') || transcript.includes('tell me about')) {
+                    const buildingName = this.extractBuildingName(transcript);
+                    if (buildingName) {
+                        this.getBuildingInfo(buildingName);
+                        return;
+                    }
+                }
+
+                // Check for partial matches in voice commands
+                for (const [command, action] of Object.entries(this.voiceCommands)) {
+                    if (transcript.includes(command) || command.includes(transcript)) {
+                        action();
+                        this.speakResponse(`Executing: ${command}`);
+                        return;
+                    }
+                }
+
+                // No command matched
+                this.speakResponse('Sorry, I didn\'t understand that command. Try saying "help" for available commands.');
+            }
+        }
+
+        // Initialize the application
+        let campusNav;
+        document.addEventListener('DOMContentLoaded', () => {
+            campusNav = new CampusNavigator();
+            window.campusNav = campusNav;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Test - Campus Navigation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .test-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .result {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 1px solid #ddd;
+            font-family: monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .status.online {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status.offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Backend Connection Test</h1>
+        <p class="subtitle">Test your Flask backend and database storage</p>
+
+        <!-- Backend Status -->
+        <div class="test-section">
+            <h3>1️⃣ Backend Status <span id="backendStatus" class="status offline">Offline</span></h3>
+            <button onclick="testBackend()">Check Backend Connection</button>
+            <div id="backendResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- Add Location -->
+        <div class="test-section">
+            <h3>2️⃣ Add Location to Database</h3>
+            <input type="text" id="locationName" placeholder="Location Name (e.g., Library)">
+            <input type="number" step="0.0001" id="latitude" placeholder="Latitude (e.g., 11.0168)">
+            <input type="number" step="0.0001" id="longitude" placeholder="Longitude (e.g., 76.9558)">
+            <input type="text" id="locationInfo" placeholder="Info (e.g., Main Library Building)">
+            <button onclick="addLocation()">Add Location</button>
+            <div id="addLocationResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- View Locations -->
+        <div class="test-section">
+            <h3>3️⃣ View All Locations</h3>
+            <button onclick="getLocations()">Fetch All Locations</button>
+            <div id="locationsResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- Log Activity -->
+        <div class="test-section">
+            <h3>4️⃣ Log User Activity</h3>
+            <input type="text" id="username" placeholder="Username (e.g., student123)">
+            <input type="text" id="activity" placeholder="Activity (e.g., Searched for Library)">
+            <button onclick="logActivity()">Log Activity</button>
+            <div id="activityResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- Log Navigation -->
+        <div class="test-section">
+            <h3>5️⃣ Log Navigation Coordinates</h3>
+            <input type="text" id="navUsername" placeholder="Username">
+            <input type="number" step="0.0001" id="navLat" placeholder="Latitude">
+            <input type="number" step="0.0001" id="navLng" placeholder="Longitude">
+            <button onclick="logNavigation()">Log Navigation</button>
+            <div id="navigationResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- View Navigation Logs -->
+        <div class="test-section">
+            <h3>6️⃣ View Navigation Logs</h3>
+            <input type="text" id="viewNavUsername" placeholder="Username">
+            <button onclick="getNavigation()">Get Navigation Logs</button>
+            <div id="viewNavigationResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- Log History -->
+        <div class="test-section">
+            <h3>7️⃣ Log Navigation History</h3>
+            <input type="text" id="histUsername" placeholder="Username">
+            <input type="text" id="startPoint" placeholder="Start Point (e.g., Main Gate)">
+            <input type="text" id="endPoint" placeholder="End Point (e.g., Library)">
+            <input type="text" id="duration" placeholder="Duration (e.g., 5 mins)">
+            <button onclick="logHistory()">Log History</button>
+            <div id="historyResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- View History -->
+        <div class="test-section">
+            <h3>8️⃣ View User History</h3>
+            <input type="text" id="viewHistUsername" placeholder="Username">
+            <button onclick="getHistory()">Get History</button>
+            <div id="viewHistoryResult" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+
+        // Test backend connection
+        async function testBackend() {
+            const resultDiv = document.getElementById('backendResult');
+            const statusSpan = document.getElementById('backendStatus');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Testing connection...';
+
+            try {
+                const response = await fetch(`${API_URL}/`);
+                const data = await response.json();
+                resultDiv.innerHTML = `<span class="success">✅ ${data.message}</span>`;
+                statusSpan.className = 'status online';
+                statusSpan.textContent = 'Online';
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Backend not running! Start it with: python app.py</span>`;
+                statusSpan.className = 'status offline';
+                statusSpan.textContent = 'Offline';
+            }
+        }
+
+        // Add location
+        async function addLocation() {
+            const resultDiv = document.getElementById('addLocationResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Adding location...';
+
+            const data = {
+                name: document.getElementById('locationName').value,
+                latitude: parseFloat(document.getElementById('latitude').value),
+                longitude: parseFloat(document.getElementById('longitude').value),
+                info: document.getElementById('locationInfo').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/add_location`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                resultDiv.innerHTML = `<span class="success">✅ Location added!</span><br><pre>${JSON.stringify(result, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        // Get all locations
+        async function getLocations() {
+            const resultDiv = document.getElementById('locationsResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Fetching locations...';
+
+            try {
+                const response = await fetch(`${API_URL}/locations`);
+                const data = await response.json();
+                resultDiv.innerHTML = `<span class="success">✅ Found ${data.locations.length} locations</span><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        // Log activity
+        async function logActivity() {
+            const resultDiv = document.getElementById('activityResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Logging activity...';
+
+            const data = {
+                username: document.getElementById('username').value,
+                activity: document.getElementById('activity').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/log_activity`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                resultDiv.innerHTML = `<span class="success">✅ Activity logged!</span><br><pre>${JSON.stringify(result, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        // Log navigation
+        async function logNavigation() {
+            const resultDiv = document.getElementById('navigationResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Logging navigation...';
+
+            const data = {
+                username: document.getElementById('navUsername').value,
+                latitude: parseFloat(document.getElementById('navLat').value),
+                longitude: parseFloat(document.getElementById('navLng').value)
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/log_navigation`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                resultDiv.innerHTML = `<span class="success">✅ Navigation logged!</span><br><pre>${JSON.stringify(result, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        // Get navigation logs
+        async function getNavigation() {
+            const resultDiv = document.getElementById('viewNavigationResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Fetching navigation logs...';
+
+            const username = document.getElementById('viewNavUsername').value;
+
+            try {
+                const response = await fetch(`${API_URL}/get_navigation/${username}`);
+                const data = await response.json();
+                resultDiv.innerHTML = `<span class="success">✅ Found ${data.logs.length} logs</span><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        // Log history
+        async function logHistory() {
+            const resultDiv = document.getElementById('historyResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Logging history...';
+
+            const data = {
+                username: document.getElementById('histUsername').value,
+                start_point: document.getElementById('startPoint').value,
+                end_point: document.getElementById('endPoint').value,
+                duration: document.getElementById('duration').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/log_history`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                resultDiv.innerHTML = `<span class="success">✅ History logged!</span><br><pre>${JSON.stringify(result, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        // Get history
+        async function getHistory() {
+            const resultDiv = document.getElementById('viewHistoryResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Fetching history...';
+
+            const username = document.getElementById('viewHistUsername').value;
+
+            try {
+                const response = await fetch(`${API_URL}/get_history/${username}`);
+                const data = await response.json();
+                resultDiv.innerHTML = `<span class="success">✅ Found ${data.history.length} records</span><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        // Auto-test backend on load
+        window.onload = () => {
+            testBackend();
+        };
+    </script>
+</body>
+</html>
